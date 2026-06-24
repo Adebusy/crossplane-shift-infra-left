@@ -1,0 +1,63 @@
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: my-composition
+spec:
+  compositeTypeRef:
+    apiVersion: example.org/v1alpha1
+    kind: MyDatabase
+  mode: Pipeline
+  pipeline:
+    - step: create-resources
+      functionRef:
+        name: function-patch-and-transform
+      input:
+        apiVersion: pt.fn.crossplane.io/v1beta1
+        kind: Resources
+        resources:
+          - name: rds-instance
+            base:
+              apiVersion: rds.aws.upbound.io/v1beta1
+              kind: Instance
+              metadata:
+                namespace: default
+              spec:
+                forProvider:
+                  region: eu-west-2
+                  engine: postgres
+                  engineVersion: "15"
+                  instanceClass: db.t3.micro
+                  allocatedStorage: 20
+                  username: adminuser
+                  publiclyAccessible: false
+                  # skipFinalSnapshotBeforeDeletion: true
+            patches:
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.region
+                toFieldPath: spec.forProvider.region
+
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.storage
+                toFieldPath: spec.forProvider.allocatedStorage
+
+
+
+
+
+# for Azure
+# resources:
+#   - name: postgres-server
+#     base:
+#       apiVersion: dbforpostgresql.azure.upbound.io/v1beta1
+#       kind: FlexibleServer
+#       spec:
+#         forProvider:
+#           location: UK South
+#           administratorLogin: pgadmin
+#           version: "15"
+#           skuName: B_Standard_B1ms
+#           storageMb: 32768
+#     patches:
+#       - type: FromCompositeFieldPath
+#         fromFieldPath: spec.location
+#         toFieldPath: spec.forProvider.location

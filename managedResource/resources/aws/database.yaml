@@ -1,0 +1,6 @@
+apiVersion: example.org/v1alpha1
+kind: MyDatabase
+metadata:
+  name: payments-db
+spec:
+  region: eu-west-2
