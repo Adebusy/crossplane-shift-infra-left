@@ -1,0 +1,8 @@
+apiVersion: platform.example.com/v1alpha1
+kind: EC2Instance
+metadata:
+  name: web-server
+spec:
+  region: eu-west-2
+  instanceType: t3.micro
+  ami: ami-0123456789abcdef0

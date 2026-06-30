@@ -20,10 +20,14 @@ spec:
           type: object
           properties:
             image:
-              description: The app's OCI container image.
+              description: The app's OCI/ACR container image.
               type: string
+            label:
+               description: The image labels and version
+               type: string
           required:
           - image
+          - label
         status:
           type: object
           properties:

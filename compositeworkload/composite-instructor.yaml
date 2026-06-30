@@ -40,7 +40,7 @@ spec:
               spec:
                 containers:
                 - name: app
-                  image: {{ .observed.composite.resource.spec.image }}
+                  image: {{ .observed.composite.resource.spec.image }}:{{ .observed.composite.resource.spec.label }}
                   ports:
                   - containerPort: 80
           ---
