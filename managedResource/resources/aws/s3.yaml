@@ -2,7 +2,11 @@ apiVersion: s3.aws.m.upbound.io/v1beta1
 kind: Bucket
 metadata:
   namespace: default
-  name: crossplane-bucket-demo-alaonr-2254
+  name: crossplane-bucket-demo-12
 spec:
   forProvider:
     region: us-east-2
+    tags:
+      createdFrom: crossplane
+      team: SRE_team
+      

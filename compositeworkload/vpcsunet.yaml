@@ -1,0 +1,158 @@
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: aws-vpc-subnet
+
+  labels:
+    provider: aws
+    service: networking
+
+spec:
+  compositeTypeRef:
+    apiVersion: platform.example.org/v1alpha1
+    kind: Network
+
+  mode: Pipeline
+
+  pipeline:
+    - step: create-vpc-and-subnet
+
+      functionRef:
+        name: function-patch-and-transform
+
+      input:
+        apiVersion: pt.fn.crossplane.io/v1beta1
+        kind: Resources
+
+        resources:
+          # -------------------------------------------------
+          # AWS VPC
+          # -------------------------------------------------
+          - name: vpc
+
+            base:
+              apiVersion: ec2.aws.m.upbound.io/v1beta1
+              kind: VPC
+
+              metadata:
+                labels:
+                  resource-type: network-vpc
+
+              spec:
+                deletionPolicy: Delete
+
+                forProvider:
+                  region: eu-west-2
+                  cidrBlock: 10.0.0.0/16
+
+                  enableDnsSupport: true
+                  enableDnsHostnames: true
+
+                  tags:
+                    ManagedBy: Crossplane
+                    Component: VPC
+
+                providerConfigRef:
+                  name: default
+                  kind: ClusterProviderConfig
+
+            patches:
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.region
+                toFieldPath: spec.forProvider.region
+
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.vpcCidr
+                toFieldPath: spec.forProvider.cidrBlock
+
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.deletionPolicy
+                toFieldPath: spec.deletionPolicy
+
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: spec.forProvider.tags.Name
+                transforms:
+                  - type: string
+                    string:
+                      type: Format
+                      fmt: "%s-vpc"
+
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.environment
+                toFieldPath: spec.forProvider.tags.Environment
+
+              - type: ToCompositeFieldPath
+                fromFieldPath: status.atProvider.id
+                toFieldPath: status.vpcId
+
+          # -------------------------------------------------
+          # AWS Subnet
+          # -------------------------------------------------
+          - name: subnet
+
+            base:
+              apiVersion: ec2.aws.m.upbound.io/v1beta1
+              kind: Subnet
+
+              metadata:
+                labels:
+                  resource-type: network-subnet
+
+              spec:
+                deletionPolicy: Delete
+
+                forProvider:
+                  region: eu-west-2
+                  availabilityZone: eu-west-2a
+                  cidrBlock: 10.0.1.0/24
+                  mapPublicIpOnLaunch: false
+
+                  vpcIdSelector:
+                    matchControllerRef: true
+
+                  tags:
+                    ManagedBy: Crossplane
+                    Component: Subnet
+
+                providerConfigRef:
+                  name: default
+                  kind: ClusterProviderConfig
+
+            patches:
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.region
+                toFieldPath: spec.forProvider.region
+
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.availabilityZone
+                toFieldPath: spec.forProvider.availabilityZone
+
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.subnetCidr
+                toFieldPath: spec.forProvider.cidrBlock
+
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.mapPublicIpOnLaunch
+                toFieldPath: spec.forProvider.mapPublicIpOnLaunch
+
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.deletionPolicy
+                toFieldPath: spec.deletionPolicy
+
+              - type: FromCompositeFieldPath
+                fromFieldPath: metadata.name
+                toFieldPath: spec.forProvider.tags.Name
+                transforms:
+                  - type: string
+                    string:
+                      type: Format
+                      fmt: "%s-subnet"
+
+              - type: FromCompositeFieldPath
+                fromFieldPath: spec.environment
+                toFieldPath: spec.forProvider.tags.Environment
+
+              - type: ToCompositeFieldPath
+                fromFieldPath: status.atProvider.id
+                toFieldPath: status.subnetId

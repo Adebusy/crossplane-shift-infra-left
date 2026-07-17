@@ -1,0 +1,18 @@
+apiVersion: ec2.aws.m.upbound.io/v1beta1
+kind: Subnet
+metadata:
+  name: demo-public-subnet
+spec:
+  forProvider:
+    region: eu-west-2
+    availabilityZone: eu-west-2a
+    cidrBlock: 10.0.1.0/24
+    mapPublicIpOnLaunch: true
+    vpcIdSelector:
+      matchLabels:
+        network: demo
+    tags:
+      Name: demo-public-subnet
+  providerConfigRef:
+    name: default
+    kind: ClusterProviderConfig

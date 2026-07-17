@@ -1,0 +1,12 @@
+apiVersion: pkg.crossplane.io/v1beta1
+kind: ImageConfig
+metadata:
+  name: acme-packages
+spec:
+  matchImages:
+    - type: Prefix
+      prefix: registry1.com/acme-co/
+  registry:
+    authentication:
+      pullSecretRef:
+        name: acme-registry-credentials

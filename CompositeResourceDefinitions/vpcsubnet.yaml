@@ -1,0 +1,81 @@
+apiVersion: apiextensions.crossplane.io/v2
+kind: CompositeResourceDefinition
+metadata:
+  name: networks.platform.example.org
+spec:
+  scope: Namespaced
+
+  group: platform.example.org
+
+  names:
+    kind: Network
+    plural: networks
+
+  defaultCompositionRef:
+    name: aws-vpc-subnet
+
+  versions:
+    - name: v1alpha1
+      served: true
+      referenceable: true
+
+      schema:
+        openAPIV3Schema:
+          type: object
+
+          properties:
+            spec:
+              type: object
+
+              properties:
+                region:
+                  type: string
+                  default: eu-west-2
+
+                vpcCidr:
+                  type: string
+                  description: CIDR range for the VPC
+                  pattern: '^([0-9]{1,3}\.){3}[0-9]{1,3}/([0-9]|[12][0-9]|3[0-2])$'
+
+                subnetCidr:
+                  type: string
+                  description: CIDR range for the subnet
+                  pattern: '^([0-9]{1,3}\.){3}[0-9]{1,3}/([0-9]|[12][0-9]|3[0-2])$'
+
+                availabilityZone:
+                  type: string
+                  default: eu-west-2a
+
+                environment:
+                  type: string
+                  default: development
+                  enum:
+                    - development
+                    - test
+                    - staging
+                    - production
+
+                mapPublicIpOnLaunch:
+                  type: boolean
+                  default: false
+
+                deletionPolicy:
+                  type: string
+                  default: Delete
+                  enum:
+                    - Delete
+                    - Orphan
+
+              required:
+                - vpcCidr
+                - subnetCidr
+
+            status:
+              type: object
+
+              properties:
+                vpcId:
+                  type: string
+
+                subnetId:
+                  type: string

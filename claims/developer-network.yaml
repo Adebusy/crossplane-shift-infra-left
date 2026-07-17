@@ -1,0 +1,16 @@
+apiVersion: platform.example.org/v1alpha1
+kind: Network
+metadata:
+  name: payments-development
+  namespace: developer-team
+spec:
+  region: eu-west-2
+
+  vpcCidr: 10.20.0.0/16
+  subnetCidr: 10.20.1.0/24
+
+  availabilityZone: eu-west-2a
+  environment: development
+
+  mapPublicIpOnLaunch: false
+  deletionPolicy: Delete
